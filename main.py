@@ -1,496 +1,54 @@
 # Orphanage Home Management System
-# Class 12 Informatics Practices project | Use fictional records only.
+# Class 12 Informatics Practices
+# Run this file in the project folder. Use fictional details only.
 
-from datetime import date
-from pathlib import Path
-
-import matplotlib.pyplot as plt
 import pandas as pd
-
-
-# Keep the CSV files beside main.py even when running from IDLE.
-DATA_DIR = Path(__file__).resolve().parent / "data"
-
-
-def read_data(name):
-    # Keep leading zeros in contacts and references. Allow rupees and paise.
-    return pd.read_csv(DATA_DIR / (name + ".csv"), keep_default_na=False,
-                       dtype={"phone": str, "order_reference": str, "amount": float})
-
-
-def save_files(changes):
-    # Prepare the new files first. If a file is locked, undo any related saves.
-    originals = {}
-    saved = []
-    try:
-        for name, frame in changes.items():
-            path = DATA_DIR / (name + ".csv")
-            originals[path] = path.read_bytes()
-            frame.to_csv(path.with_suffix(".tmp"), index=False)
-
-        for path in originals:
-            path.with_suffix(".tmp").replace(path)
-            saved.append(path)
-    except OSError:
-        for path in saved:
-            path.write_bytes(originals[path])
-        raise
-    finally:
-        for path in originals:
-            path.with_suffix(".tmp").unlink(missing_ok=True)
-
-
-def next_id(frame, column):
-    if frame.empty:
-        return 1
-    return int(frame[column].max()) + 1
-
-
-def show_rows(frame):
-    if frame.empty:
-        print("No records found.")
-    else:
-        print(frame.to_string(index=False))
-
-
-def required(prompt):
-    value = input(prompt).strip()
-    if not value:
-        raise ValueError("Please enter a value.")
-    return value
-
-
-def number(prompt):
-    value = int(input(prompt))
-    if value < 0:
-        raise ValueError("Please enter a non-negative whole number.")
-    return value
-
-
-def read_date(prompt):
-    value = input(prompt).strip()
-    if len(value) != 10 or date.fromisoformat(value).isoformat() != value:
-        raise ValueError("Use YYYY-MM-DD for dates.")
-    return value
-
-
-def read_amount():
-    amount = float(input("Amount in rupees: "))
-    if not 0 < amount < float("inf") or round(amount, 2) != amount:
-        raise ValueError("Use a positive amount with up to two decimal places.")
-    return amount
-
-
-def choose(prompt, options):
-    answer = input(prompt + " (" + "/".join(options) + "): ").strip()
-    for option in options:
-        if answer.lower() == option.lower():
-            return option
-    raise ValueError("Choose one of the listed options.")
-
-
-# Children and guardians
-
-def view_children():
-    children = read_data("children")
-    show_rows(children.sort_values("child_id"))
-
-
-def add_child():
-    print("\nAdd a child record")
-    name = required("Child name: ")
-    age = number("Age: ")
-    gender = input("Gender (optional): ").strip()
-    school_class = number("School class: ")
-    admission_date = read_date("Admission date (YYYY-MM-DD): ")
-
-    children = read_data("children")
-    child_id = next_id(children, "child_id")
-    children.loc[len(children)] = [
-        child_id, name, age, gender, school_class, admission_date,
-        "In Care", "Not Assessed or Not Declared"
-    ]
-    save_files({"children": children})
-    print("Child saved with ID", child_id)
-
-
-def view_guardians():
-    show_rows(read_data("guardians").sort_values("guardian_id"))
-
-
-def add_guardian():
-    print("\nAdd a parent or guardian record")
-    name = required("Parent/guardian name: ")
-    phone = input("Demo contact number: ").strip()
-    address = input("Demo address or area: ").strip()
-
-    guardians = read_data("guardians")
-    guardian_id = next_id(guardians, "guardian_id")
-    guardians.loc[len(guardians)] = [guardian_id, name, phone, address]
-    save_files({"guardians": guardians})
-    print("Guardian saved with ID", guardian_id)
-
-
-def link_guardian():
-    print("\nLink a child with a parent or guardian")
-    child_id = number("Child ID: ")
-    guardian_id = number("Parent/guardian ID: ")
-    relationship = required("Relationship to child: ")
-
-    children = read_data("children")
-    guardians = read_data("guardians")
-    if child_id not in children["child_id"].values:
-        print("Child record was not found.")
-        return
-    if guardian_id not in guardians["guardian_id"].values:
-        print("Guardian record was not found.")
-        return
-
-    links = read_data("child_guardians")
-    link_id = next_id(links, "link_id")
-    links.loc[len(links)] = [link_id, child_id, guardian_id, relationship]
-    save_files({"child_guardians": links})
-    print("Guardian linked to child.")
-
-
-def view_child_guardians():
-    # Match IDs to put the child's and guardian's names on the same row.
-    children = read_data("children").rename(columns={"name": "child_name"})
-    guardians = read_data("guardians").rename(columns={"name": "guardian_name"})
-    links = read_data("child_guardians")
-    joined = links.merge(children, on="child_id").merge(guardians, on="guardian_id")
-    columns = ["child_name", "guardian_name", "relationship", "phone"]
-    show_rows(joined[columns].sort_values("child_name"))
-
-
-# Admission applications
-
-def view_applications():
-    applications = read_data("applications")
-    reviews = read_data("application_reviews")
-    joined = applications.merge(reviews, on="application_id", how="left")
-    columns = ["application_id", "applicant_name", "age", "application_status", "decision"]
-    show_rows(joined[columns].sort_values("application_id"))
-
-
-def add_application():
-    print("\nRecord a new admission application")
-    name = required("Applicant name: ")
-    age = number("Age: ")
-    gender = input("Gender (optional): ").strip()
-    guardian_name = required("Parent/guardian name: ")
-    phone = input("Parent/guardian demo contact: ").strip()
-    relationship = required("Relationship to applicant: ")
-
-    guardians = read_data("guardians")
-    applications = read_data("applications")
-    reviews = read_data("application_reviews")
-
-    guardian_id = next_id(guardians, "guardian_id")
-    guardians.loc[len(guardians)] = [guardian_id, guardian_name, phone, "Application record"]
-
-    application_id = next_id(applications, "application_id")
-    applications.loc[len(applications)] = [
-        application_id, name, age, gender, guardian_id, relationship, "Under Review"
-    ]
-    reviews.loc[len(reviews)] = [
-        application_id, "Not checked", "Not checked", "Not checked", "Pending"
-    ]
-    save_files({"guardians": guardians, "applications": applications,
-                "application_reviews": reviews})
-    print("Application saved for staff review. Application ID", application_id)
-
-
-def review_application():
-    print("\nUpdate the human review checklist")
-    application_id = number("Application ID: ")
-    reviews = read_data("application_reviews")
-    match = reviews["application_id"] == application_id
-    if not match.any():
-        print("Application review was not found.")
-        return
-
-    checks = ["Yes", "No", "Not checked"]
-    reviews.loc[match, "care_need_checked"] = choose("Care need checked?", checks)
-    reviews.loc[match, "documents_checked"] = choose("Documents checked?", checks)
-    reviews.loc[match, "guardian_contacted"] = choose("Guardian contacted?", checks)
-    reviews.loc[match, "decision"] = choose("Decision by staff",
-                                             ["Pending", "Eligible", "Not eligible"])
-    save_files({"application_reviews": reviews})
-    print("Review checklist updated. The decision was entered by staff.")
-
-
-# Adoption records for the classroom demonstration
-
-def view_adoption_applications():
-    applicants = read_data("adoptive_applications")
-    columns = ["applicant_id", "applicant_name", "applicant_age", "applicant_type",
-               "application_status", "documents_status", "home_study_status",
-               "eligibility_status"]
-    show_rows(applicants[columns].sort_values("applicant_id"))
-
-
-def add_adoption_application():
-    print("\nProspective adoptive parent form. Use fictional details only.")
-    name = required("Applicant name (or lead applicant name for a couple): ")
-    age = number("Applicant age: ")
-    applicant_type = choose("Applicant type", ["Single", "Couple"])
-    marital_status = input("Marital status: ").strip()
-    consent = choose("Spouse consent", ["Yes", "No", "Not applicable"])
-    phone = input("Demo contact number: ").strip()
-    address = input("Demo address or area: ").strip()
-    occupation = input("Occupation: ").strip()
-    family_children = number("Number of children currently in family: ")
-    submitted = read_date("Date (YYYY-MM-DD): ")
-
-    applicants = read_data("adoptive_applications")
-    applicant_id = next_id(applicants, "applicant_id")
-    applicants.loc[len(applicants)] = [
-        applicant_id, name, age, applicant_type, marital_status, consent,
-        phone, address, occupation, family_children, submitted,
-        "Pending", "Pending", "Pending", "Submitted"
-    ]
-    save_files({"adoptive_applications": applicants})
-    print("Demo application saved. Applicant ID", applicant_id)
-
-
-def review_adoption_application():
-    print("\nRecord checklist results from an authorised review")
-    applicant_id = number("Adoption applicant ID: ")
-    applicants = read_data("adoptive_applications")
-    match = applicants["applicant_id"] == applicant_id
-    if not match.any():
-        print("Adoption applicant record was not found.")
-        return
-
-    documents = choose("Required documents checked?", ["Pending", "Checked"])
-    home_study = choose("Home study report status", ["Pending", "Complete"])
-    eligibility = choose("Official eligibility result",
-                         ["Pending", "Verified Eligible", "Not Eligible"])
-    status = choose("Application status",
-                    ["Submitted", "In Review", "Referred", "Finalized", "Closed"])
-
-    applicants.loc[match, "documents_status"] = documents
-    applicants.loc[match, "home_study_status"] = home_study
-    applicants.loc[match, "eligibility_status"] = eligibility
-    applicants.loc[match, "application_status"] = status
-    save_files({"adoptive_applications": applicants})
-    print("Checklist saved. The program does not decide eligibility.")
-
-
-def record_official_child_clearance():
-    child_id = number("Child ID: ")
-    children = read_data("children")
-    match = children["child_id"] == child_id
-    if not match.any():
-        print("Child record was not found.")
-        return
-
-    decision = choose("Has the CWC declared this child legally free for adoption?",
-                      ["Yes", "No"])
-    if decision == "Yes":
-        legal_status = "Legally Free for Adoption"
-    else:
-        legal_status = "Not Assessed or Not Declared"
-
-    children.loc[match, "adoption_legal_status"] = legal_status
-    save_files({"children": children})
-    print("The entered official clearance status was saved.")
-
-
-def record_completed_adoption():
-    print("\nRecord a completed adoption after official approval")
-    applicant_id = number("Adoptive applicant ID: ")
-    child_id = number("Child ID: ")
-
-    applicants = read_data("adoptive_applications")
-    children = read_data("children")
-    cases = read_data("adoption_cases")
-    applicant = applicants["applicant_id"] == applicant_id
-    child = children["child_id"] == child_id
-
-    if not applicant.any():
-        print("Adoptive applicant record was not found.")
-        return
-    if not child.any():
-        print("Child record was not found.")
-        return
-    if applicants.loc[applicant, "eligibility_status"].iloc[0] != "Verified Eligible":
-        print("Record the official eligibility result before continuing.")
-        return
-    if children.loc[child, "adoption_legal_status"].iloc[0] != "Legally Free for Adoption":
-        print("Record official child clearance before continuing.")
-        return
-    care_status = children.loc[child, "care_status"].iloc[0]
-    if child_id in cases["child_id"].values or care_status != "In Care":
-        print("This child already has an adoption record or is no longer in care.")
-        return
-
-    order_date = read_date("Final adoption order date (YYYY-MM-DD): ")
-    order_reference = required("Fictional order reference: ")
-    case_id = next_id(cases, "adoption_id")
-    cases.loc[len(cases)] = [case_id, child_id, applicant_id, order_date, order_reference]
-    children.loc[child, "care_status"] = "Adopted"
-    applicants.loc[applicant, "application_status"] = "Finalized"
-    save_files({"adoption_cases": cases, "children": children,
-                "adoptive_applications": applicants})
-    print("Completed adoption saved with case ID", case_id)
-
-
-def view_completed_adoptions():
-    cases = read_data("adoption_cases")
-    show_rows(cases.sort_values("order_date"))
-
-
-def support_totals():
-    # This separate sample contains totals only, with no child names or IDs.
-    summary = read_data("support_summary")
-    return summary.groupby("support_category")["child_count"].sum()
-
-
-def view_support_summary():
-    print("Anonymous support totals from the separate sample file")
-    show_rows(support_totals().reset_index())
-
-
-# Staff, donations, expenses and inventory
-
-def view_staff():
-    show_rows(read_data("staff").sort_values("staff_id"))
-
-
-def add_staff():
-    print("\nAdd a staff record")
-    name = required("Staff name: ")
-    job_title = input("Job title: ").strip()
-    phone = input("Demo contact number: ").strip()
-
-    staff = read_data("staff")
-    staff_id = next_id(staff, "staff_id")
-    staff.loc[len(staff)] = [staff_id, name, job_title, phone, "Active"]
-    save_files({"staff": staff})
-    print("Staff member saved with ID", staff_id)
-
-
-def update_staff_status():
-    staff_id = number("Staff ID: ")
-    staff = read_data("staff")
-    match = staff["staff_id"] == staff_id
-    if not match.any():
-        print("Staff record was not found.")
-        return
-    status = choose("New status", ["Active", "On Leave", "Inactive"])
-    staff.loc[match, "work_status"] = status
-    save_files({"staff": staff})
-    print("Staff status updated.")
-
-
-def add_donation():
-    print("\nRecord a donation")
-    donor = input("Donor name or Anonymous: ").strip() or "Anonymous"
-    donation_date = read_date("Date (YYYY-MM-DD): ")
-    amount = read_amount()
-    purpose = input("Purpose (general, books, food, etc.): ").strip()
-
-    donations = read_data("donations")
-    donation_id = next_id(donations, "donation_id")
-    donations.loc[len(donations)] = [donation_id, donor, donation_date, amount, purpose]
-    save_files({"donations": donations})
-    print("Donation saved with ID", donation_id)
-
-
-def add_expense():
-    print("\nRecord an expense")
-    expense_date = read_date("Date (YYYY-MM-DD): ")
-    category = required("Category (food, education, health, etc.): ")
-    amount = read_amount()
-    details = input("Short description: ").strip()
-
-    expenses = read_data("expenses")
-    expense_id = next_id(expenses, "expense_id")
-    expenses.loc[len(expenses)] = [expense_id, expense_date, category, amount, details]
-    save_files({"expenses": expenses})
-    print("Expense saved with ID", expense_id)
-
-
-def view_inventory():
-    show_rows(read_data("inventory").sort_values("item_name"))
-
-
-def update_inventory():
-    item_id = number("Inventory item ID: ")
-    inventory = read_data("inventory")
-    match = inventory["item_id"] == item_id
-    if not match.any():
-        print("Inventory item was not found.")
-        return
-    inventory.loc[match, "quantity"] = number("New quantity: ")
-    save_files({"inventory": inventory})
-    print("Inventory quantity updated.")
-
-
-# Charts
-
-def bar_chart(values, title, x_label, y_label, colour):
-    plt.figure(figsize=(8, 5))
-    plt.bar(values.index.astype(str), values.values, color=colour, width=0.65)
-    plt.title(title, pad=12)
-    plt.xlabel(x_label)
-    plt.ylabel(y_label)
-    if y_label != "Amount in rupees":
-        plt.gca().yaxis.set_major_locator(plt.MaxNLocator(integer=True))
-    plt.tight_layout()
-
-
-def make_charts():
-    print("\nCreating six charts from the CSV files. Close them to return to the menu.")
-    children = read_data("children")
-    applications = read_data("applications")
-    donations = read_data("donations")
-    expenses = read_data("expenses")
-    cases = read_data("adoption_cases")
-    support = support_totals()
-
-    # Count only the children who are still in care.
-    in_care = children[children["care_status"] == "In Care"]
-    by_class = in_care["school_class"].value_counts().sort_index()
-    bar_chart(by_class, "Children in Care by School Class",
-              "School class", "Number of children", "steelblue")
-
-    by_status = applications["application_status"].value_counts().sort_index()
-    bar_chart(by_status, "Admission Applications by Status",
-              "Application status", "Number of applications", "darkorange")
-
-    # The first seven characters of a date give the year and month.
-    donations["month"] = donations["donation_date"].str[:7]
-    monthly = donations.groupby("month")["amount"].sum()
-    plt.figure(figsize=(9, 5))
-    plt.plot(monthly.index, monthly.values, marker="o", color="seagreen")
-    plt.title("Donations by Month", pad=12)
-    plt.xlabel("Month")
-    plt.ylabel("Donation amount in rupees")
-    plt.xticks(rotation=35, ha="right")
-    plt.tight_layout()
-
-    spending = expenses.groupby("category")["amount"].sum()
-    bar_chart(spending, "Expenses by Category",
-              "Expense category", "Amount in rupees", "indianred")
-
-    years = cases["order_date"].str[:4]
-    bar_chart(years.value_counts().sort_index(), "Completed Adoptions by Year",
-              "Year", "Number of completed adoptions", "mediumpurple")
-
-    # Shorten the long sample labels on the chart only.
-    support = support.rename(index={
-        "Children currently in care (home sample)": "In care (home sample)",
-        "Separate juvenile justice support cases (anonymous demo)": "Juvenile justice support"
-    })
-    bar_chart(support, "Anonymous Support Totals",
-              "Separate sample groups", "Number of cases", "teal")
-    plt.show()
-
-
-def show_menu():
+import matplotlib.pyplot as plt
+
+# Each list gives the questions for one menu option, in order.
+questions = {
+    "2": ["Child name", "Age", "Gender", "School class", "Admission date"],
+    "4": ["Guardian name", "Phone", "Address"],
+    "5": ["Child ID", "Guardian ID", "Relationship"],
+    "8": ["Applicant name", "Age", "Gender", "Guardian name", "Phone", "Relationship"],
+    "9": ["Application ID", "Care need checked", "Documents checked",
+          "Guardian contacted", "Decision"],
+    "11": ["Staff name", "Job title", "Phone"],
+    "12": ["Staff ID", "Work status"],
+    "13": ["Donor name", "Donation date", "Amount", "Purpose"],
+    "14": ["Expense date", "Category", "Amount", "Details"],
+    "16": ["Item ID", "Quantity"],
+    "18": ["Applicant name", "Age", "Applicant type", "Marital status",
+           "Spouse consent", "Phone", "Address", "Occupation",
+           "Children in family", "Submission date"],
+    "19": ["Applicant ID", "Document status", "Home study", "Eligibility", "Status"],
+    "20": ["Child ID", "Official clearance"],
+    "21": ["Applicant ID", "Child ID", "Order date", "Order reference"]
+}
+
+# Use the same spelling in the menu and in the CSV files.
+checks = ["Yes", "No", "Not checked"]
+options = {
+    "Care need checked": checks,
+    "Documents checked": checks,
+    "Guardian contacted": checks,
+    "Decision": ["Pending", "Eligible", "Not eligible"],
+    "Work status": ["Active", "On Leave", "Inactive"],
+    "Applicant type": ["Single", "Couple"],
+    "Spouse consent": ["Yes", "No", "Not applicable"],
+    "Document status": ["Pending", "Checked"],
+    "Home study": ["Pending", "Complete"],
+    "Eligibility": ["Pending", "Verified Eligible", "Not Eligible"],
+    "Status": ["Submitted", "In Review", "Referred", "Finalized", "Closed"],
+    "Official clearance": ["Yes", "No"]
+}
+numbers = ["Age", "School class", "Child ID", "Guardian ID", "Application ID",
+           "Staff ID", "Item ID", "Quantity", "Children in family", "Applicant ID"]
+dates = ["Admission date", "Donation date", "Expense date", "Submission date", "Order date"]
+
+print("Class 12 CSV project. Use fictional records only.")
+choice = ""
+while choice != "0":
     print("\nORPHANAGE HOME MANAGEMENT SYSTEM")
     print("1. View children")
     print("2. Add a child")
@@ -517,80 +75,448 @@ def show_menu():
     print("23. View anonymous support summary")
     print("24. Show data charts")
     print("0. Exit")
+    choice = input("Enter your choice: ")
 
+    # Read a form. A dictionary stores the answer to each question.
+    answer = {}
+    valid = True
+    fields = []
+    if choice in questions:
+        fields = questions[choice]
 
-def run_choice(choice):
-    if choice == "1":
-        view_children()
+    # For a completed case, check both IDs before asking for the order.
+    if choice == "21":
+        applicants = pd.read_csv("data/adoptive_applications.csv")
+        children = pd.read_csv("data/children.csv")
+        cases = pd.read_csv("data/adoption_cases.csv")
+
+    for field in fields:
+        if valid:
+            if field in options:
+                print("Choose one of", options[field])
+            if field in dates:
+                print("Use YYYY-MM-DD")
+            if field == "Gender":
+                print("Gender is optional. Press Enter to skip.")
+            if field == "Official clearance":
+                print("Has the child been declared legally free for adoption in this example?")
+            value = input(field + ": ")
+            if field == "Gender" and value == "":
+                value = "Not recorded"
+            if field == "Donor name" and value == "":
+                value = "Anonymous"
+
+            if value == "":
+                valid = False
+            elif field in options:
+                if value not in options[field]:
+                    valid = False
+            elif field in numbers:
+                for digit in value:
+                    if digit not in "0123456789":
+                        valid = False
+                if valid:
+                    value = int(value)
+            elif field == "Amount":
+                # Check that the amount has at most two digits after the point.
+                points = 0
+                places = 0
+                for digit in value:
+                    if digit == ".":
+                        points = points + 1
+                    elif digit not in "0123456789":
+                        valid = False
+                    elif points == 1:
+                        places = places + 1
+                if points > 1 or places > 2 or value == ".":
+                    valid = False
+                if valid:
+                    value = float(value)
+                    if value <= 0:
+                        valid = False
+            elif field in dates:
+                # Check the date using the numbers of days in each month.
+                if len(value) != 10:
+                    valid = False
+                else:
+                    for i in range(10):
+                        if i == 4 or i == 7:
+                            if value[i] != "-":
+                                valid = False
+                        elif value[i] not in "0123456789":
+                            valid = False
+                if valid:
+                    year = int(value[0:4])
+                    month = int(value[5:7])
+                    day = int(value[8:10])
+                    days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+                    if year % 400 == 0 or (year % 4 == 0 and year % 100 != 0):
+                        days[1] = 29
+                    if year == 0 or month < 1 or month > 12:
+                        valid = False
+                    elif day < 1 or day > days[month - 1]:
+                        valid = False
+
+            if valid:
+                answer[field] = value
+            else:
+                print("Please check this entry. No changes saved.")
+
+            # These checks use decisions already recorded in the sample files.
+            if valid and choice == "21" and field == "Child ID":
+                applicant = answer["Applicant ID"]
+                child = answer["Child ID"]
+                applicants.index = applicants["applicant_id"]
+                children.index = children["child_id"]
+                if applicant not in applicants.index or child not in children.index:
+                    print("Check the applicant ID and child ID.")
+                    valid = False
+                elif applicants.loc[applicant, "eligibility_status"] != "Verified Eligible":
+                    print("The applicant needs a recorded eligibility result.")
+                    valid = False
+                elif children.loc[child, "adoption_legal_status"] != "Legally Free for Adoption":
+                    print("The child needs a recorded clearance.")
+                    valid = False
+                elif children.loc[child, "care_status"] != "In Care" or child in cases["child_id"].values:
+                    print("This child already has a case or is no longer in care.")
+                    valid = False
+
+    # Children and guardians
+    if not valid:
+        print("Returning to the menu.")
+
+    elif choice == "1":
+        children = pd.read_csv("data/children.csv")
+        print("ID | Name | Age | Gender | Class | Admission date | Care status | Clearance")
+        for i in children.index:
+            print(children.loc[i, "child_id"], "|", children.loc[i, "name"], "|",
+                  children.loc[i, "age"], "|", children.loc[i, "gender"], "|",
+                  children.loc[i, "school_class"], "|", children.loc[i, "admission_date"], "|",
+                  children.loc[i, "care_status"], "|", children.loc[i, "adoption_legal_status"])
+
     elif choice == "2":
-        add_child()
+        children = pd.read_csv("data/children.csv")
+        child = max(children["child_id"]) + 1
+        children.loc[len(children)] = [
+            child, answer["Child name"], answer["Age"], answer["Gender"],
+            answer["School class"], answer["Admission date"], "In Care",
+            "Not Assessed or Not Declared"
+        ]
+        children.to_csv("data/children.csv", index=False)
+        print("Saved child ID", child)
+
     elif choice == "3":
-        view_guardians()
+        guardians = pd.read_csv("data/guardians.csv")
+        print(guardians)
+
     elif choice == "4":
-        add_guardian()
+        guardians = pd.read_csv("data/guardians.csv")
+        guardian = max(guardians["guardian_id"]) + 1
+        guardians.loc[len(guardians)] = [
+            guardian, answer["Guardian name"], answer["Phone"], answer["Address"]
+        ]
+        guardians.to_csv("data/guardians.csv", index=False)
+        print("Saved guardian ID", guardian)
+
     elif choice == "5":
-        link_guardian()
+        children = pd.read_csv("data/children.csv")
+        guardians = pd.read_csv("data/guardians.csv")
+        links = pd.read_csv("data/child_guardians.csv")
+        child = answer["Child ID"]
+        guardian = answer["Guardian ID"]
+        if child in children["child_id"].values and guardian in guardians["guardian_id"].values:
+            link = max(links["link_id"]) + 1
+            links.loc[len(links)] = [link, child, guardian, answer["Relationship"]]
+            links.to_csv("data/child_guardians.csv", index=False)
+            print("Guardian linked to child.")
+        else:
+            print("Check the child ID and guardian ID.")
+
     elif choice == "6":
-        view_child_guardians()
+        children = pd.read_csv("data/children.csv")
+        guardians = pd.read_csv("data/guardians.csv")
+        links = pd.read_csv("data/child_guardians.csv")
+        # Set IDs as row labels so that loc can find each name directly.
+        children.index = children["child_id"]
+        guardians.index = guardians["guardian_id"]
+        print("Child | Guardian | Relationship | Contact")
+        for i in links.index:
+            child = links.loc[i, "child_id"]
+            guardian = links.loc[i, "guardian_id"]
+            print(children.loc[child, "name"], "|", guardians.loc[guardian, "name"], "|",
+                  links.loc[i, "relationship"], "|", guardians.loc[guardian, "phone"])
+
+    # Admission applications
     elif choice == "7":
-        view_applications()
+        applications = pd.read_csv("data/applications.csv")
+        reviews = pd.read_csv("data/application_reviews.csv")
+        reviews.index = reviews["application_id"]
+        print("ID | Applicant | Age | Status | Decision")
+        for i in applications.index:
+            number = applications.loc[i, "application_id"]
+            print(number, "|", applications.loc[i, "applicant_name"], "|",
+                  applications.loc[i, "age"], "|", applications.loc[i, "application_status"],
+                  "|", reviews.loc[number, "decision"])
+
     elif choice == "8":
-        add_application()
+        guardians = pd.read_csv("data/guardians.csv")
+        applications = pd.read_csv("data/applications.csv")
+        reviews = pd.read_csv("data/application_reviews.csv")
+        guardian = max(guardians["guardian_id"]) + 1
+        number = max(applications["application_id"]) + 1
+
+        # Use the same application ID for the request and its review.
+        guardians.loc[len(guardians)] = [
+            guardian, answer["Guardian name"], answer["Phone"], "Application record"
+        ]
+        applications.loc[len(applications)] = [
+            number, answer["Applicant name"], answer["Age"], answer["Gender"],
+            guardian, answer["Relationship"], "Under Review"
+        ]
+        reviews.loc[len(reviews)] = [
+            number, "Not checked", "Not checked", "Not checked", "Pending"
+        ]
+        guardians.to_csv("data/guardians.csv", index=False)
+        applications.to_csv("data/applications.csv", index=False)
+        reviews.to_csv("data/application_reviews.csv", index=False)
+        print("Application saved for staff review. Application ID", number)
+
     elif choice == "9":
-        review_application()
+        reviews = pd.read_csv("data/application_reviews.csv")
+        number = answer["Application ID"]
+        if number in reviews["application_id"].values:
+            match = reviews["application_id"] == number
+            reviews.loc[match, "care_need_checked"] = answer["Care need checked"]
+            reviews.loc[match, "documents_checked"] = answer["Documents checked"]
+            reviews.loc[match, "guardian_contacted"] = answer["Guardian contacted"]
+            reviews.loc[match, "decision"] = answer["Decision"]
+            reviews.to_csv("data/application_reviews.csv", index=False)
+            print("Review updated.")
+        else:
+            print("Application ID not found.")
+
+    # Staff
     elif choice == "10":
-        view_staff()
+        staff = pd.read_csv("data/staff.csv")
+        print(staff)
+
     elif choice == "11":
-        add_staff()
+        staff = pd.read_csv("data/staff.csv")
+        staff_id = max(staff["staff_id"]) + 1
+        staff.loc[len(staff)] = [
+            staff_id, answer["Staff name"], answer["Job title"], answer["Phone"], "Active"
+        ]
+        staff.to_csv("data/staff.csv", index=False)
+        print("Saved staff ID", staff_id)
+
     elif choice == "12":
-        update_staff_status()
+        staff = pd.read_csv("data/staff.csv")
+        staff_id = answer["Staff ID"]
+        if staff_id in staff["staff_id"].values:
+            staff.loc[staff["staff_id"] == staff_id, "work_status"] = answer["Work status"]
+            staff.to_csv("data/staff.csv", index=False)
+            print("Staff status updated.")
+        else:
+            print("Staff ID not found.")
+
+    # Donations, expenses and inventory
     elif choice == "13":
-        add_donation()
+        donations = pd.read_csv("data/donations.csv")
+        number = max(donations["donation_id"]) + 1
+        donations.loc[len(donations)] = [
+            number, answer["Donor name"], answer["Donation date"],
+            answer["Amount"], answer["Purpose"]
+        ]
+        donations.to_csv("data/donations.csv", index=False)
+        print("Donation saved with ID", number)
+
     elif choice == "14":
-        add_expense()
+        expenses = pd.read_csv("data/expenses.csv")
+        number = max(expenses["expense_id"]) + 1
+        expenses.loc[len(expenses)] = [
+            number, answer["Expense date"], answer["Category"],
+            answer["Amount"], answer["Details"]
+        ]
+        expenses.to_csv("data/expenses.csv", index=False)
+        print("Expense saved with ID", number)
+
     elif choice == "15":
-        view_inventory()
+        inventory = pd.read_csv("data/inventory.csv")
+        print(inventory)
+
     elif choice == "16":
-        update_inventory()
+        inventory = pd.read_csv("data/inventory.csv")
+        item = answer["Item ID"]
+        if item in inventory["item_id"].values:
+            inventory.loc[inventory["item_id"] == item, "quantity"] = answer["Quantity"]
+            inventory.to_csv("data/inventory.csv", index=False)
+            print("Inventory quantity updated.")
+        else:
+            print("Item ID not found.")
+
+    # Fictional adoption records
     elif choice == "17":
-        view_adoption_applications()
+        applicants = pd.read_csv("data/adoptive_applications.csv")
+        print("ID | Name | Age | Type | Status | Documents | Home study | Eligibility")
+        for i in applicants.index:
+            print(applicants.loc[i, "applicant_id"], "|", applicants.loc[i, "applicant_name"],
+                  "|", applicants.loc[i, "applicant_age"], "|", applicants.loc[i, "applicant_type"],
+                  "|", applicants.loc[i, "application_status"], "|", applicants.loc[i, "documents_status"],
+                  "|", applicants.loc[i, "home_study_status"], "|", applicants.loc[i, "eligibility_status"])
+
     elif choice == "18":
-        add_adoption_application()
+        applicants = pd.read_csv("data/adoptive_applications.csv")
+        applicant = max(applicants["applicant_id"]) + 1
+        applicants.loc[len(applicants)] = [
+            applicant, answer["Applicant name"], answer["Age"], answer["Applicant type"],
+            answer["Marital status"], answer["Spouse consent"], answer["Phone"],
+            answer["Address"], answer["Occupation"], answer["Children in family"],
+            answer["Submission date"], "Pending", "Pending", "Pending", "Submitted"
+        ]
+        applicants.to_csv("data/adoptive_applications.csv", index=False)
+        print("Saved applicant ID", applicant)
+
     elif choice == "19":
-        review_adoption_application()
+        applicants = pd.read_csv("data/adoptive_applications.csv")
+        applicant = answer["Applicant ID"]
+        if applicant in applicants["applicant_id"].values:
+            match = applicants["applicant_id"] == applicant
+            applicants.loc[match, "documents_status"] = answer["Document status"]
+            applicants.loc[match, "home_study_status"] = answer["Home study"]
+            applicants.loc[match, "eligibility_status"] = answer["Eligibility"]
+            applicants.loc[match, "application_status"] = answer["Status"]
+            applicants.to_csv("data/adoptive_applications.csv", index=False)
+            print("Review saved. The program does not decide eligibility.")
+        else:
+            print("Applicant ID not found.")
+
     elif choice == "20":
-        record_official_child_clearance()
+        children = pd.read_csv("data/children.csv")
+        child = answer["Child ID"]
+        if child in children["child_id"].values:
+            if answer["Official clearance"] == "Yes":
+                status = "Legally Free for Adoption"
+            else:
+                status = "Not Assessed or Not Declared"
+            children.loc[children["child_id"] == child, "adoption_legal_status"] = status
+            children.to_csv("data/children.csv", index=False)
+            print("Child clearance status saved.")
+        else:
+            print("Child ID not found.")
+
     elif choice == "21":
-        record_completed_adoption()
+        # The form checked eligibility, clearance and previous cases above.
+        number = max(cases["adoption_id"]) + 1
+        cases.loc[len(cases)] = [
+            number, child, applicant, answer["Order date"], answer["Order reference"]
+        ]
+        children.loc[child, "care_status"] = "Adopted"
+        applicants.loc[applicant, "application_status"] = "Finalized"
+        cases.to_csv("data/adoption_cases.csv", index=False)
+        children.to_csv("data/children.csv", index=False)
+        applicants.to_csv("data/adoptive_applications.csv", index=False)
+        print("Completed case saved with ID", number)
+
     elif choice == "22":
-        view_completed_adoptions()
+        cases = pd.read_csv("data/adoption_cases.csv")
+        print(cases)
+
     elif choice == "23":
-        view_support_summary()
+        support = pd.read_csv("data/support_summary.csv")
+        print("Anonymous totals from the separate sample file")
+        for i in support.index:
+            print(support.loc[i, "support_category"], support.loc[i, "child_count"])
+
+    # Six charts from the saved CSV files
     elif choice == "24":
-        make_charts()
+        print("Close each chart to see the next one.")
+
+        # 1. Count only children who are still in care.
+        children = pd.read_csv("data/children.csv")
+        in_care = children[children["care_status"] == "In Care"]
+        classes = in_care.groupby("school_class")["child_id"].count()
+        labels = []
+        for number in classes.index:
+            labels.append(str(number))
+        plt.bar(labels, classes.values, color="steelblue")
+        if len(classes) > 0:
+            plt.yticks(range(max(classes) + 1))
+        plt.title("Children in Care by School Class")
+        plt.xlabel("School class")
+        plt.ylabel("Number of children")
+        plt.show()
+
+        # 2. Count applications at each stage.
+        applications = pd.read_csv("data/applications.csv")
+        stages = applications.groupby("application_status")["application_id"].count()
+        plt.bar(stages.index, stages.values, color="orange")
+        plt.yticks(range(max(stages) + 1))
+        plt.title("Admission Applications by Status")
+        plt.xlabel("Application status")
+        plt.ylabel("Number of applications")
+        plt.show()
+
+        # 3. Keep the year with the month so different years stay separate.
+        donations = pd.read_csv("data/donations.csv")
+        months = []
+        for date in donations["donation_date"]:
+            months.append(date[0:7])
+        donations["month"] = months
+        monthly = donations.groupby("month")["amount"].sum()
+        # Plot every month and leave space between the date labels.
+        positions = []
+        labels = []
+        step = 1 + (len(monthly) - 1) // 7
+        for i in range(0, len(monthly), step):
+            positions.append(i)
+            labels.append(monthly.index[i])
+        plt.plot(range(len(monthly)), monthly.values, marker="o", color="green")
+        plt.xticks(positions, labels)
+        plt.title("Donations by Month")
+        plt.xlabel("Year and month")
+        plt.ylabel("Amount in rupees")
+        plt.show()
+
+        # 4. Add the expenses for each category.
+        expenses = pd.read_csv("data/expenses.csv")
+        spending = expenses.groupby("category")["amount"].sum()
+        plt.bar(spending.index, spending.values, color="salmon")
+        plt.title("Expenses by Category")
+        plt.xlabel("Category")
+        plt.ylabel("Amount in rupees")
+        plt.show()
+
+        # 5. Count completed cases by the year of the order.
+        cases = pd.read_csv("data/adoption_cases.csv")
+        years = []
+        for date in cases["order_date"]:
+            years.append(date[0:4])
+        cases["year"] = years
+        yearly = cases.groupby("year")["adoption_id"].count()
+        plt.bar(yearly.index, yearly.values, color="purple")
+        plt.yticks(range(max(yearly) + 1))
+        plt.title("Completed Adoptions by Year")
+        plt.xlabel("Year")
+        plt.ylabel("Number of completed adoptions")
+        plt.show()
+
+        # 6. These anonymous totals come from a separate sample.
+        support = pd.read_csv("data/support_summary.csv")
+        labels = []
+        for category in support["support_category"]:
+            if category == "Children currently in care (home sample)":
+                labels.append("In care")
+            elif category == "Separate juvenile justice support cases (anonymous demo)":
+                labels.append("Juvenile justice support")
+            else:
+                labels.append(category)
+        plt.bar(labels, support["child_count"], color="teal")
+        plt.title("Anonymous Support Totals")
+        plt.xlabel("Separate sample groups")
+        plt.ylabel("Number of cases")
+        plt.show()
+
+    elif choice == "0":
+        print("Thank you.")
     else:
-        print("Please enter a number from the menu.")
-
-
-def main():
-    print("Class 12 CSV demonstration. Use fictional details only.")
-    while True:
-        show_menu()
-        choice = input("Enter your choice: ").strip()
-        if choice == "0":
-            print("Thank you.")
-            break
-        try:
-            run_choice(choice)
-        except FileNotFoundError as error:
-            print("Missing file. Keep the data folder beside main.py.", error.filename)
-        except PermissionError:
-            print("Close any open CSV files and check that the folder is writable.")
-        except OSError as error:
-            print("Could not access the project files.", error)
-        except (ValueError, KeyError) as error:
-            print("Please check your entry and the CSV columns.", error)
-
-
-if __name__ == "__main__":
-    main()
+        print("Please enter a menu number from 0 to 24.")

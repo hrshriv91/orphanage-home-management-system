@@ -24,12 +24,14 @@ The same menu lets a user add records and change existing ones. Pandas reads the
 
 ## 4. Tools and concepts
 
-| Tool | Use in the project |
+| Topic and reading | Where it appears in the project |
 |---|---|
-| Python | Functions organise the tasks. A loop displays the menu and conditions check the user's choices. |
-| CSV (comma-separated values) | The first row gives the column names. Each following row holds one record. |
-| Pandas | `read_csv()` loads a file, `.loc` selects or updates rows, and `to_csv(..., index=False)` saves the data without an extra row-number column. |
-| Matplotlib | Five bar charts compare groups and one line chart shows monthly donations. |
+| [CBSE IP, Class XI, Unit 2](https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/Informatics_Practices_SecP2_2026-27.pdf#page=2) | The menu uses input, loops, conditions, lists and dictionaries. |
+| [NCERT Class XII IP, Chapter 2](https://ncert.nic.in/textbook/pdf/leip102.pdf) | Pandas reads and writes CSV files. The program uses labels and conditions to select rows. |
+| [NCERT Class XII IP, Chapter 3](https://ncert.nic.in/textbook/pdf/leip103.pdf) | `groupby()` groups rows so the program can count children by class or add expenses by category. |
+| [NCERT Class XII IP, Chapter 4](https://ncert.nic.in/textbook/pdf/leip104.pdf) | Matplotlib draws five bar charts and one line chart with titles and axis labels. |
+
+The loop `while choice != "0":` keeps the menu running. The `questions` dictionary lists the fields for each form. A loop asks for each value using `input()`, and `if`, `elif` and `else` check the answers. The `answer` dictionary stores them by field name.
 
 ## 5. Main features
 
@@ -50,7 +52,7 @@ The adoption exercise records decisions entered by a person. For a completed cas
 
 ## 6. CSV file design
 
-The `data/` folder contains 12 files. For a new child, the program adds 1 to the highest existing child ID. In the original sample, the highest ID is 35, so the next child receives ID 36. Sorting the rows does not change these IDs.
+The `data/` folder contains 12 CSV (comma-separated values) files. The first row lists the column names. Each following row holds one record.
 
 | File | Information stored |
 |---|---|
@@ -67,7 +69,18 @@ The `data/` folder contains 12 files. For a new child, the program adds 1 to the
 | [inventory.csv](data/inventory.csv) | Item ID, item name, quantity and reorder level |
 | [support_summary.csv](data/support_summary.csv) | Anonymous totals by service, without child names or IDs |
 
-A child can have several guardians. Each row of `child_guardians.csv` connects one child ID to one guardian ID. Pandas uses `merge()` to match these IDs with names and contacts when displaying option 6. This lets the program keep a guardian's contact details in one place.
+Each row of `child_guardians.csv` links a child ID and a guardian ID. Option 6 looks up each name using the ID as a row label. For example, the following code finds the child with ID 2 and calculates the next available child ID.
+
+```python
+import pandas as pd
+
+children = pd.read_csv("data/children.csv")
+children.index = children["child_id"]
+print(children.loc[2, "name"])
+print(max(children["child_id"]) + 1)
+```
+
+The sample gives `Ananya Verma` and `36`. After an edit, `children.to_csv("data/children.csv", index=False)` saves the rows without duplicating the ID column.
 
 ## 7. Charts and their use
 
@@ -87,14 +100,15 @@ The line chart groups donation dates by year and month (`YYYY-MM`). This keeps J
 
 ### 4. Expenses by category
 
-The bar chart compares spending across categories. The three food expenses total ₹57,500 (₹18,000 + ₹19,400 + ₹20,100). This calculation can be checked in the project folder with a few lines of Python.
+The bar chart compares spending across categories. The three food expenses total ₹57,500 (₹18,000 + ₹19,400 + ₹20,100). These two calculations show how the number of entries differs from the amount spent.
 
 ```python
 import pandas as pd
 
 expenses = pd.read_csv("data/expenses.csv")
+counts = expenses.groupby("category")["expense_id"].count()
 totals = expenses.groupby("category")["amount"].sum()
-print(totals["Food"])
+print(counts["Food"], totals["Food"])
 ```
 
 ### 5. Completed adoptions by year
@@ -107,10 +121,10 @@ The bar chart reads a separate summary with 32 children in care and 2 anonymous 
 
 ## 8. How to use the program
 
-1. Install Python. If you downloaded a ZIP file, extract the whole folder. Keep `main.py`, `requirements.txt` and the `data/` folder together.
-2. Open a Windows terminal in the project folder. Run `py -m pip install -r requirements.txt` once to install Pandas and Matplotlib.
-3. Run `py main.py`. Alternatively, open `main.py` in IDLE and press **F5**.
-4. Enter `1` to view the children or `24` to display the charts. Close the chart windows to return to the menu.
+1. Install Python and extract the whole project ZIP. Keep `main.py`, `requirements.txt` and `data/` together.
+2. Open a Windows terminal in the extracted folder containing `main.py`. Run `py -m pip install -r requirements.txt` once to install Pandas and Matplotlib.
+3. Run `py main.py` from that same folder. Alternatively, open the extracted `main.py` in IDLE and press **F5**.
+4. Enter `1` to view the children or `24` to see the charts. Each `plt.show()` displays one chart. Close it to see the next one. After the sixth chart closes, the menu appears again.
 5. Enter `0` to exit. The program saves edits in the CSV files as you make them.
 
 ## 9. Testing by a student
@@ -130,7 +144,7 @@ Use a copy of the project folder so the original sample stays available.
 
 ## 10. Limitations and future improvements
 
-The files are intended for one student at a time. Two people editing the same file could overwrite each other's changes. The program has no login or automatic backup. Editing IDs directly in a spreadsheet could break links between files. Keep a spare copy of `data/` and use the menu for changes.
+Only one person should edit the files at a time. Keep a backup of `data/` and close any CSV files open in a spreadsheet before saving changes. The program writes one file at a time. If a file is missing or a save fails, the program cannot recover automatically. Restore the backup if the files become inconsistent.
 
 This classroom demonstration cannot protect real case records or validate official decisions. Never add real children's or families' details to the project. Possible improvements include searching by name and creating a backup before each edit.
 
@@ -162,7 +176,7 @@ One guardian can be linked to several children. A separate file lets us store th
 
 **How do counts and sums differ?**
 
-`value_counts()` counts how often each value appears. The sample has three food expense entries. Grouping by category and using `sum()` adds their amounts to get ₹57,500.
+After grouping by category, `count()` counts the expense IDs and `sum()` adds the amounts. The sample has three food expenses totalling ₹57,500.
 
 **Who decides adoption eligibility?**
 
@@ -174,7 +188,7 @@ The chart needs only totals. Linking sensitive information to a child's name or 
 
 ## 13. References
 
-- [CBSE Class XII Informatics Practices curriculum, 2026–27](https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/Informatics_Practices_SecP2_2026-27.pdf)
+- [CBSE Class XII Informatics Practices curriculum, 2026–27, Unit 1 and project work](https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/Informatics_Practices_SecP2_2026-27.pdf#page=6)
 - [Python documentation](https://docs.python.org/3/)
 - [Pandas documentation](https://pandas.pydata.org/docs/)
 - [Matplotlib documentation](https://matplotlib.org/stable/)

@@ -6,6 +6,18 @@ The sample has **35 fictional child records**. Of these, 32 are in care and 3 ha
 
 [Project report and viva questions](PROJECT_REPORT.md) · [Python program](main.py) · [Sample child records](data/children.csv)
 
+## Python topics used
+
+The program imports only `pandas` and `matplotlib.pyplot`. A `while` loop displays the menu, and `if`, `elif` and `else` select the task. Each form uses a list of questions and a dictionary of answers.
+
+| Where to look | Concept to explain |
+|---|---|
+| Options 1, 2 and 16 | Read a CSV file, add or update a row with `.loc`, then save the DataFrame with `index=False`. |
+| Options 6 and 7 | Use ID numbers as row labels to display related records. |
+| Option 24 | Filter rows, group them, count records, add amounts and draw bar and line charts. |
+
+For the textbook topics, see the [2026–27 CBSE IP curriculum](https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/Informatics_Practices_SecP2_2026-27.pdf#page=5) and [NCERT Class XII Informatics Practices](https://ncert.nic.in/textbook.php?leip1=0-7), chapters 2–4.
+
 ## Run on Windows
 
 1. Download the project using **Code → Download ZIP** on GitHub. Extract the whole folder.
@@ -17,7 +29,7 @@ py -m pip install -r requirements.txt
 py main.py
 ```
 
-If you use IDLE, open `main.py` in the editor and press **F5** after installing the libraries. On macOS or Linux, use `python3` in place of `py`.
+If you use IDLE, open `main.py` in the editor and press **F5** after installing the libraries. The program uses relative paths such as `data/children.csv`, so start it from the extracted project folder. On macOS or Linux, use `python3` in place of `py`.
 
 ## Try the menu
 
@@ -29,7 +41,7 @@ If you use IDLE, open `main.py` in the editor and press **F5** after installing 
 | 13–16 | Enter donations and expenses, check stock or update quantities. |
 | 17–22 | Record fictional adoption applications, review outcomes, child clearance and completed cases. |
 | 23 | Display a separate sample of anonymous support totals. |
-| 24 | Open all six charts. Close the chart windows to return to the menu. |
+| 24 | View six charts in order. Close each chart to see the next one. |
 | 0 | Exit. Changes are saved as you make them. |
 
 ### Quick demonstration
@@ -52,7 +64,8 @@ Option `24` reads the latest CSV files. Pandas counts records and adds amounts, 
 ## Working with the CSV files
 
 - Keep `data/` beside `main.py`. Maintain the original file names, column order and ID columns.
-- Use the menu for edits. Close the CSV files in Excel before saving and run one copy of the program at a time.
+- Use the menu for edits. Enter choices exactly as shown, including capital letters. Enter dates as `YYYY-MM-DD` and amounts in rupees.
+- Close the CSV files in Excel before saving and run one copy of the program at a time. Changes to related files are saved in sequence, so a file error can leave an update incomplete.
 - Keep a spare copy of `data/` if you want to repeat the demonstration. To reset, close the program and restore all 12 files together from a fresh download. This replaces local edits.
 - The adoption exercise records review outcomes supplied by a person. It cannot assess eligibility or verify documents. The separate support file contains only totals, with no individual names or child IDs.
 
