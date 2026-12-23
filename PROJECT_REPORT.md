@@ -1,164 +1,184 @@
-# Project Report: Orphanage Home Management System
+# Orphanage Home Management System
+Class 12 Informatics Practices project report
 
 ## 1. Introduction
 
-A children's home maintains information about children, parents or guardians, staff, admission requests, donations, expenses, and supplies. Paper registers can make it difficult to find a record or prepare a quick summary. This project demonstrates a simple computer-based way to organise fictional records and display useful summaries.
+How many children in care need Class 2 books? How much did the home spend on food? A staff member could answer these questions by checking several paper registers. This project shows how a Python program can answer them using records stored in CSV files.
 
-The project is designed for a Class 12 CBSE Informatics Practices student. It uses basic Python, MySQL, Pandas, and Matplotlib. The sample database has exactly 35 fictional child records, including 3 fictional finalized adoption cases.
+The sample contains **35 fictional child records**. Of these, 32 have the status `In Care` and 3 have the status `Adopted`. All names, contact details and order references are fictional. Use only made-up data for the demonstration.
 
 ## 2. Objectives
 
-- Store child records in a MySQL database.
-- Keep guardian and staff details in separate tables.
-- Link guardians to children using database keys.
-- Record admission applications and a checklist for human review.
-- Collect a basic prospective-adopter intake and record official review statuses.
-- Record completed adoption cases only after entering official clearance and order details.
-- Record donations, expenses, and basic supply quantities.
-- Use charts to help with education, admission workload, donation, budget, adoption, and service planning.
-- Keep juvenile-justice support counts separate and anonymous in the public demonstration.
-- Demonstrate Python, SQL, Pandas, and Matplotlib in a practical context.
+- Store and update records in CSV files using Pandas.
+- Link children with their guardians using ID numbers.
+- Keep admission applications and staff reviews together through a common application ID.
+- Record staff, donations, expenses and supply quantities.
+- Keep adoption records separate from admission requests and record decisions made by people.
+- Use six charts to explain the sample data while keeping sensitive support counts anonymous.
 
 ## 3. Problem and proposed solution
 
-**Problem:** Staff may need to search several paper records to learn how many children are in a class, which applications are waiting for review, how donations change over time, or which expense categories use more funds.
+Counting every child in the register would overestimate how many school supplies the home needs. The program first selects the rows where `care_status` is `In Care`. It then counts those rows by `school_class`. The sample has three such children in Class 2.
 
-**Solution:** This menu-based Python program saves sample records in MySQL. A staff member can select an operation from the menu. Pandas organizes grouped database results into DataFrames, and Matplotlib displays the summaries as charts.
-
-The program stores and presents information. A responsible person reviews admission applications and enters decisions. Adoption has a separate prospective-adopter intake and review. The software does not determine eligibility, match applicants and children, or replace a legal adoption process.
+The same menu lets a user add records and change existing ones. Pandas reads the relevant CSV file into a DataFrame, a table of rows and columns in memory. The program saves the edited DataFrame back to the file so that the changes remain after it closes.
 
 ## 4. Tools and concepts
 
-- **Python:** functions, variables, input and output, while loop, if/elif/else, and basic database commands.
-- **MySQL:** database tables, primary keys, foreign keys, SELECT, INSERT, UPDATE, JOIN, COUNT, and SUM.
-- **Pandas:** DataFrames made from MySQL query results.
-- **Matplotlib:** bar charts and a line chart with titles and axis labels.
-- **MySQL Connector/Python:** connection between Python and the MySQL database.
+| Tool | Use in the project |
+|---|---|
+| Python | Functions organise the tasks. A loop displays the menu and conditions check the user's choices. |
+| CSV (comma-separated values) | The first row gives the column names. Each following row holds one record. |
+| Pandas | `read_csv()` loads a file, `.loc` selects or updates rows, and `to_csv(..., index=False)` saves the data without an extra row-number column. |
+| Matplotlib | Five bar charts compare groups and one line chart shows monthly donations. |
 
 ## 5. Main features
 
-1. View and add child records.
-2. View and add parent/guardian records.
-3. Link a guardian to a child and display linked details.
-4. View admission applications and enter checklist results.
-5. Add staff and update a staff member's work status.
-6. Record donations and expenses.
-7. View inventory and update a supply quantity.
-8. Enter basic prospective-adopter details: applicant age, single/couple type, marital status, spouse consent where applicable, contact, address, occupation, and number of children in the household.
-9. Track document-check and home-study status, with the eligibility result entered only from an authorised review.
-10. Enter a child's legal-clearance status only after the relevant official decision is recorded.
-11. Record a completed adoption only when the database shows the applicant as officially verified and the child as officially cleared, and a final-order date and reference are entered.
-12. Display six data visualisations.
+The program has 24 numbered options. Option `0` exits.
 
-The adoption intake is only a school exercise. CARA directs prospective adoptive parents to register through the official CARINGS portal. It refers applicants to Section 57 of the Juvenile Justice Act and Regulation 5 of the Adoption Regulations, 2022 for eligibility, and Schedule VI for online registration details and documents. The official criteria cover applicant fitness and circumstances; requirements such as family consent, age criteria, documentation, and home study may apply. The precise rules depend on the case and can change. This project does not calculate legal eligibility. It records review statuses entered by an authorised person and does not store copies of identity, income, medical, criminal-history, or family documents. The official process and criteria must be checked with CARA and the authorised agency. See the [Ministry of Women and Child Development's CARA guidance](https://www.wcd.gov.in/prospective-adoptive-parents/cara), the [Adoption Regulations, 2022](https://cara.wcd.gov.in/PDF/adoption_regulations_2022_2709.pdf), and [Schedule VI](https://cara.wcd.gov.in/pdf/schedule/6.pdf).
-
-## 6. Database design
-
-The project uses separate related tables. The ID in each table identifies a record. Foreign keys connect related records.
-
-| Table | Information stored |
+| Menu options | What the user can do |
 |---|---|
-| children | Child ID, name, age, optional gender, school class, care status, official adoption-clearance status |
-| guardians | Guardian ID, name, contact, address |
-| child_guardians | Child ID, guardian ID, relationship |
-| applications | Admission application details and guardian ID |
-| application_reviews | Admission checklist items and staff-entered decision |
-| adoptive_applications | Basic applicant details, household details, and review status |
-| adoption_cases | Child ID, applicant ID, final-order date, and order reference |
-| staff | Staff ID, name, job title, contact, work status |
-| donations | Donor name, date, amount, purpose |
-| expenses | Date, category, amount, details |
-| inventory | Item name, quantity, reorder level |
-| support_summary | Anonymous aggregate counts with no child ID or name |
+| 1–6 | View or add children and guardians, link their IDs and display relationships. |
+| 7–9 | View or add admission applications and enter a staff member's checklist and decision. |
+| 10–12 | View staff, add a staff member or change a work status. |
+| 13–16 | Record donations and expenses, view supplies and update a quantity. |
+| 17–20 | View or add prospective adoptive applicants, update document and home study checks, and record the applicant's eligibility result and the child's clearance. |
+| 21–22 | Record a completed adoption with an order date and reference, or view completed cases. |
+| 23 | View anonymous support totals. |
+| 24 | Display all six charts. |
 
-A child may have more than one guardian, so child_guardians is a separate linking table. Juvenile-justice support totals are kept in support_summary and are not linked to children records. The two example juvenile-justice cases are a separate fictional service count; they are not described as children living in the home.
+The adoption exercise records decisions entered by a person. For a completed case, the program checks that the applicant is marked `Verified Eligible`, the child is marked `Legally Free for Adoption` and the child is still `In Care`. It does not decide eligibility, match families with children or verify documents. Use fictional details only.
+
+## 6. CSV file design
+
+The `data/` folder contains 12 files. For a new child, the program adds 1 to the highest existing child ID. In the original sample, the highest ID is 35, so the next child receives ID 36. Sorting the rows does not change these IDs.
+
+| File | Information stored |
+|---|---|
+| [children.csv](data/children.csv) | Child ID, name, age, gender, class, admission date, care status and clearance status |
+| [guardians.csv](data/guardians.csv) | Guardian ID, name, contact and address |
+| [child_guardians.csv](data/child_guardians.csv) | Child ID, guardian ID and relationship |
+| [applications.csv](data/applications.csv) | Admission details, guardian ID and application status |
+| [application_reviews.csv](data/application_reviews.csv) | Application ID, checklist and staff decision |
+| [adoptive_applications.csv](data/adoptive_applications.csv) | Applicant and household details, submission date and review results |
+| [adoption_cases.csv](data/adoption_cases.csv) | Child ID, applicant ID, order date and reference |
+| [staff.csv](data/staff.csv) | Staff ID, name, job title, contact and work status |
+| [donations.csv](data/donations.csv) | Donor, date, amount and purpose |
+| [expenses.csv](data/expenses.csv) | Date, category, amount and description |
+| [inventory.csv](data/inventory.csv) | Item ID, item name, quantity and reorder level |
+| [support_summary.csv](data/support_summary.csv) | Anonymous totals by service, without child names or IDs |
+
+A child can have several guardians. Each row of `child_guardians.csv` connects one child ID to one guardian ID. Pandas uses `merge()` to match these IDs with names and contacts when displaying option 6. This lets the program keep a guardian's contact details in one place.
 
 ## 7. Charts and their use
 
-All chart data comes from grouped MySQL queries and is placed into Pandas DataFrames before Matplotlib plots it.
+Option 24 uses Pandas to count records or add amounts before Matplotlib draws the charts. The following figures come from the original sample files.
 
-### Chart 1: Children by school class
+### 1. Children by school class
 
-A bar chart counts children currently in care by class. It can help staff plan books, classroom support, or tutoring time.
+The bar chart counts children in care by class. The bars add up to 32. Staff could use these numbers to plan books and tutoring.
 
-### Chart 2: Admission applications by status
+### 2. Admission applications by status
 
-A bar chart counts admission applications in each status. It can show the review workload.
+The bar chart shows 5 applications under review, 3 received and 2 closed. The application status and the staff member's review decision are separate fields.
 
-### Chart 3: Donations by month
+### 3. Donations by month
 
-A line chart adds donation amounts by month. It shows how donations change during the year and can support basic planning.
+The line chart groups donation dates by year and month (`YYYY-MM`). This keeps January in different years separate. The sample shows ₹2,500 in January 2025 and ₹7,000 in December 2025.
 
-### Chart 4: Expenses by category
+### 4. Expenses by category
 
-A bar chart adds recorded expenses by category. It can help staff understand where the budget is being spent.
+The bar chart compares spending across categories. The three food expenses total ₹57,500 (₹18,000 + ₹19,400 + ₹20,100). This calculation can be checked in the project folder with a few lines of Python.
 
-### Chart 5: Completed adoptions by year
+```python
+import pandas as pd
 
-A bar chart counts adoption cases by the year of the final order. It uses only completed sample records that contain an order date and reference; it does not predict or recommend a match.
+expenses = pd.read_csv("data/expenses.csv")
+totals = expenses.groupby("category")["amount"].sum()
+print(totals["Food"])
+```
 
-### Chart 6: Separate child-support services
+### 5. Completed adoptions by year
 
-A bar chart shows fictional aggregate counts for children currently in care and separate juvenile-justice support cases. It has no names or child IDs. Children in the home are not labelled as being in conflict with the law.
+The bar chart groups completed cases by the year of the final order. The sample has one case each in 2023, 2024 and 2025.
+
+### 6. Anonymous support totals
+
+The bar chart reads a separate summary with 32 children in care and 2 anonymous juvenile-justice support cases. The two cases are a separate service count. No child record identifies anyone receiving that service.
 
 ## 8. How to use the program
 
-1. Run database/schema.sql to create the database and tables.
-2. Run database/sample_data.sql once to insert fictional demonstration records.
-3. Enter local MySQL connection details in config.py.
-4. Install the Python libraries in requirements.txt.
-5. Run main.py and choose a task from the menu.
-6. Use options 17 to 23 for adoption records and the anonymous support summary.
-7. Select option 24 to display the charts.
+1. Install Python. If you downloaded a ZIP file, extract the whole folder. Keep `main.py`, `requirements.txt` and the `data/` folder together.
+2. Open a Windows terminal in the project folder. Run `py -m pip install -r requirements.txt` once to install Pandas and Matplotlib.
+3. Run `py main.py`. Alternatively, open `main.py` in IDLE and press **F5**.
+4. Enter `1` to view the children or `24` to display the charts. Close the chart windows to return to the menu.
+5. Enter `0` to exit. The program saves edits in the CSV files as you make them.
 
 ## 9. Testing by a student
 
-- View the 35 child records and check that 32 are in care and 3 have sample adopted status.
-- Add a child and view the list again.
-- Add a guardian, link that record to a child, and view linked records.
-- Add a staff member and change the work status.
-- Add sample donations and expenses, then display their charts.
-- Add an admission application and update its human-review checklist.
-- Add a prospective-adopter application and enter a pending review result.
-- Confirm that a completed adoption is blocked unless the applicant and child have the required recorded official statuses.
-- View the yearly adoption chart and confirm it counts only rows in adoption_cases.
-- View the separate anonymous support summary and confirm that it contains no child name or ID.
+Use a copy of the project folder so the original sample stays available.
 
-## 10. Limitations and future improvement
+| Test | Expected result |
+|---|---|
+| Select 1 and 24 before editing the sample. | There are 35 child records. The class chart counts the 32 children in care. |
+| Add a fictional child with option 2, exit and restart. Select 1. | The new child appears with ID 36. |
+| Add a guardian with option 4, link the IDs with 5 and view the result with 6. | Both names and their relationship appear together. |
+| Add an admission request with 8, enter a review with 9 and view it with 7. | The decision appears alongside the correct application. |
+| Add a staff member with 11 and change their status with 12. Update an item with 16. | Options 10 and 15 show the changes. |
+| Add a donation and an expense with 13 and 14. | Option 24 includes the amounts in the correct month and category. |
+| Add an applicant with 18 and leave their eligibility pending. Try option 21 with that ID and a child in care. | The program stops the entry. Option 22 still shows the original three cases. |
+| View option 23. | The service totals contain no child names or IDs. |
 
-This is a basic school project, not a system ready for a real children's home or adoption agency. The demonstration records are fictional. The program has no user login, role-based access, automatic backups, or graphical interface. It cannot validate official documents or check eligibility against current laws. The adoption process changes and depends on individual circumstances, so no rule is hard-coded. Real records about children and families must not be added to a public repository.
+## 10. Limitations and future improvements
 
-Possible future improvements include input validation, a login system, safe backups, search by name or ID, and a graphical interface. These features are outside the simple Class 12 demonstration.
+The files are intended for one student at a time. Two people editing the same file could overwrite each other's changes. The program has no login or automatic backup. Editing IDs directly in a spreadsheet could break links between files. Keep a spare copy of `data/` and use the menu for changes.
+
+This classroom demonstration cannot protect real case records or validate official decisions. Never add real children's or families' details to the project. Possible improvements include searching by name and creating a backup before each edit.
 
 ## 11. Conclusion
 
-The project shows how Python and MySQL can organise related records for a practical problem. Pandas and Matplotlib turn selected database summaries into charts. The adoption workflow records only staff or authority review outcomes, while important decisions remain with authorised people. The separate support chart demonstrates privacy-conscious aggregate reporting.
+CSV files let the program keep changes between sessions. Shared IDs connect related records, and Pandas can answer questions about the data before Matplotlib displays the results. For example, one filter explains why the class chart counts 32 children even though the register holds 35 records.
 
 ## 12. Viva preparation
 
-**Why did you use MySQL?**  
-It stores related information in organised tables and allows records to be searched and updated.
+**Why use CSV files?**
 
-**Why are guardians stored separately?**  
-A child can have more than one guardian, and guardian details can be linked to a child through a separate table.
+They store small tables as readable text. Pandas can open and save them directly, so the sample records travel with the project folder.
 
-**How does the adoption module check eligibility?**  
-It does not calculate eligibility. It stores an outcome entered after authorised review. It also requires official child-clearance status and an entered final-order reference before recording a completed case.
+**What is the difference between a CSV file and a DataFrame?**
 
-**Why is juvenile-justice information not linked to child names?**  
-It is sensitive. The demonstration needs only an anonymous total for planning, so it does not label or expose any individual child.
+A CSV file stores rows on disk. A DataFrame is the table Python works with in memory. Changes become permanent when the program writes them to the file.
 
-**How are the charts made?**  
-MySQL groups the records, Pandas puts the results into DataFrames, and Matplotlib draws bar or line charts.
+**Why use `index=False` when saving?**
+
+The files already have ID columns. This setting keeps Pandas from writing its own row labels as another column.
+
+**Why use the highest ID plus one instead of counting rows?**
+
+If the IDs are 1, 2 and 4, counting the rows and adding 1 would repeat ID 4. Adding 1 to the highest ID gives 5.
+
+**Why keep guardian details in a separate file?**
+
+One guardian can be linked to several children. A separate file lets us store that guardian's contact details once and match the ID when needed.
+
+**How do counts and sums differ?**
+
+`value_counts()` counts how often each value appears. The sample has three food expense entries. Grouping by category and using `sum()` adds their amounts to get ₹57,500.
+
+**Who decides adoption eligibility?**
+
+The program records a result entered after an authorised review. It checks the recorded statuses before saving a completed case.
+
+**Why keep the support figures anonymous?**
+
+The chart needs only totals. Linking sensitive information to a child's name or ID would disclose information that the chart does not need.
 
 ## 13. References
 
-- CBSE, Informatics Practices, Class XII, Curriculum 2026–27: https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/Informatics_Practices_SecP2_2026-27.pdf
-- Ministry of Women and Child Development, CARA guidance: https://www.wcd.gov.in/prospective-adoptive-parents/cara
-- Adoption Regulations, 2022: https://cara.wcd.gov.in/PDF/adoption_regulations_2022_2709.pdf
-- Schedule VI, online registration and document list: https://cara.wcd.gov.in/pdf/schedule/6.pdf
-- Official CARINGS portal: https://carings.wcd.gov.in/
-- Python documentation: https://docs.python.org/3/
-- MySQL documentation: https://dev.mysql.com/doc/
-- Pandas documentation: https://pandas.pydata.org/docs/
-- Matplotlib documentation: https://matplotlib.org/stable/
+- [CBSE Class XII Informatics Practices curriculum, 2026–27](https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/Informatics_Practices_SecP2_2026-27.pdf)
+- [Python documentation](https://docs.python.org/3/)
+- [Pandas documentation](https://pandas.pydata.org/docs/)
+- [Matplotlib documentation](https://matplotlib.org/stable/)
+- [Ministry of Women and Child Development, CARA guidance](https://www.wcd.gov.in/prospective-adoptive-parents/cara)
+- [Adoption Regulations, 2022](https://cara.wcd.gov.in/PDF/adoption_regulations_2022_2709.pdf)
+- [Schedule VI, online registration and document list](https://cara.wcd.gov.in/pdf/schedule/6.pdf)
+- [CARINGS portal](https://carings.wcd.gov.in/)

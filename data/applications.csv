@@ -1,0 +1,11 @@
+application_id,applicant_name,age,gender,guardian_id,relationship,application_status
+1,Anita Das,7,Girl,1,Parent/Guardian,Under Review
+2,Rahul Mehta,8,Boy,2,Parent/Guardian,Under Review
+3,Yasmin Ali,9,Not recorded,3,Parent/Guardian,Received
+4,Karan Shah,10,Girl,4,Parent/Guardian,Under Review
+5,Pooja Kapoor,11,Boy,5,Parent/Guardian,Closed
+6,Imran Khan,12,Not recorded,6,Parent/Guardian,Received
+7,Leela Menon,13,Girl,7,Parent/Guardian,Under Review
+8,Mohit Rao,14,Boy,8,Parent/Guardian,Closed
+9,Shreya Dutta,15,Not recorded,9,Parent/Guardian,Received
+10,Faisal Fernandes,16,Girl,10,Parent/Guardian,Under Review

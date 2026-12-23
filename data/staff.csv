@@ -1,0 +1,9 @@
+staff_id,name,job_title,phone,work_status
+1,Meera Kulkarni,Caregiver,DEMO-STAFF-01,Active
+2,Rakesh Sethi,Teacher,DEMO-STAFF-02,Active
+3,Farah Khan,Cook,DEMO-STAFF-03,Active
+4,Joseph Fernandes,Nurse,DEMO-STAFF-04,Active
+5,Kavita Rao,Administrator,DEMO-STAFF-05,Active
+6,Arvind Iyer,Caregiver,DEMO-STAFF-06,Active
+7,Sunita Bose,Account Assistant,DEMO-STAFF-07,On Leave
+8,Nitin Shah,Teacher,DEMO-STAFF-08,Active

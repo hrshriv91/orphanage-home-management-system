@@ -1,0 +1,11 @@
+expense_id,expense_date,category,amount,details
+1,2025-01-20,Food,18000,Demo monthly food supplies
+2,2025-02-12,Education,7200,Demo books and stationery
+3,2025-03-09,Health,5400,Demo clinic and medicine costs
+4,2025-04-14,Utilities,8300,Demo electricity and water
+5,2025-05-18,Clothing,6100,Demo seasonal clothing
+6,2025-06-22,Food,19400,Demo monthly food supplies
+7,2025-07-12,Education,6800,Demo school supplies
+8,2025-08-16,Health,4900,Demo clinic and medicine costs
+9,2025-09-11,Utilities,8700,Demo electricity and water
+10,2025-10-19,Food,20100,Demo monthly food supplies

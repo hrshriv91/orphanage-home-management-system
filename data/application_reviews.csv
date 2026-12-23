@@ -1,0 +1,11 @@
+application_id,care_need_checked,documents_checked,guardian_contacted,decision
+1,Not checked,Not checked,Not checked,Pending
+2,Yes,Not checked,Yes,Pending
+3,Yes,Yes,Yes,Eligible
+4,Not checked,Not checked,Not checked,Pending
+5,Yes,Not checked,Yes,Not eligible
+6,Yes,Yes,Yes,Eligible
+7,Not checked,Not checked,Not checked,Pending
+8,Yes,Not checked,Yes,Not eligible
+9,Yes,Yes,Yes,Eligible
+10,Not checked,Not checked,Not checked,Pending

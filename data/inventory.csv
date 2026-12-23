@@ -1,0 +1,9 @@
+item_id,item_name,quantity,reorder_level
+1,Rice bags,18,8
+2,Notebooks,75,30
+3,Pencils,110,40
+4,First-aid kits,4,2
+5,Blankets,42,15
+6,Soap packs,36,12
+7,School books,52,20
+8,Sports balls,6,3

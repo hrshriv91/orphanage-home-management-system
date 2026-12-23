@@ -6,4 +6,6 @@ venv/
 
 # Local secrets and generated charts
 .env
+config.py
+data/*.tmp
 charts_output/

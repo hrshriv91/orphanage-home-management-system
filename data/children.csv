@@ -1,0 +1,36 @@
+child_id,name,age,gender,school_class,admission_date,care_status,adoption_legal_status
+1,Aarav Sharma,5,Girl,1,2022-01-10,Adopted,Legally Free for Adoption
+2,Ananya Verma,6,Boy,2,2022-02-10,In Care,Not Assessed or Not Declared
+3,Vihaan Patel,7,Not recorded,3,2022-03-10,In Care,Not Assessed or Not Declared
+4,Saanvi Gupta,8,Girl,4,2022-04-10,In Care,Not Assessed or Not Declared
+5,Arjun Mehta,9,Boy,5,2022-05-10,In Care,Not Assessed or Not Declared
+6,Diya Nair,10,Not recorded,6,2022-06-10,In Care,Not Assessed or Not Declared
+7,Kabir Singh,11,Girl,7,2022-07-10,Adopted,Legally Free for Adoption
+8,Myra Iyer,12,Boy,8,2022-08-10,In Care,Not Assessed or Not Declared
+9,Advik Rao,13,Not recorded,9,2022-09-10,In Care,Not Assessed or Not Declared
+10,Aadhya Joshi,14,Girl,10,2022-10-10,In Care,Not Assessed or Not Declared
+11,Ishaan Kapoor,15,Boy,11,2022-11-10,In Care,Not Assessed or Not Declared
+12,Kiara Das,16,Not recorded,12,2022-12-10,In Care,Not Assessed or Not Declared
+13,Reyansh Khanna,17,Girl,1,2022-01-10,Adopted,Legally Free for Adoption
+14,Tara Malhotra,5,Boy,2,2022-02-10,In Care,Not Assessed or Not Declared
+15,Atharv Mishra,6,Not recorded,3,2022-03-10,In Care,Not Assessed or Not Declared
+16,Meera Menon,7,Girl,4,2022-04-10,In Care,Not Assessed or Not Declared
+17,Rohan Sethi,8,Boy,5,2022-05-10,In Care,Not Assessed or Not Declared
+18,Navya Reddy,9,Not recorded,6,2022-06-10,In Care,Not Assessed or Not Declared
+19,Dhruv Jain,10,Girl,7,2022-07-10,In Care,Not Assessed or Not Declared
+20,Pari Shah,11,Boy,8,2022-08-10,In Care,Not Assessed or Not Declared
+21,Kian Bose,12,Not recorded,9,2022-09-10,In Care,Not Assessed or Not Declared
+22,Ira Chawla,13,Girl,10,2022-10-10,In Care,Not Assessed or Not Declared
+23,Neel Bhatia,14,Boy,11,2022-11-10,In Care,Not Assessed or Not Declared
+24,Zoya Khan,15,Not recorded,12,2022-12-10,In Care,Not Assessed or Not Declared
+25,Samar Roy,16,Girl,1,2022-01-10,In Care,Not Assessed or Not Declared
+26,Vanya Pillai,17,Boy,2,2022-02-10,In Care,Not Assessed or Not Declared
+27,Omkar Desai,5,Not recorded,3,2022-03-10,In Care,Not Assessed or Not Declared
+28,Pihu Banerjee,6,Girl,4,2022-04-10,In Care,Not Assessed or Not Declared
+29,Yash Thakur,7,Boy,5,2022-05-10,In Care,Not Assessed or Not Declared
+30,Amara Fernandes,8,Not recorded,6,2022-06-10,In Care,Not Assessed or Not Declared
+31,Krish Dutta,9,Girl,7,2022-07-10,In Care,Not Assessed or Not Declared
+32,Siya Sood,10,Boy,8,2022-08-10,In Care,Not Assessed or Not Declared
+33,Devika Naidu,11,Not recorded,9,2022-09-10,In Care,Not Assessed or Not Declared
+34,Ayaan Kulkarni,12,Girl,10,2022-10-10,In Care,Not Assessed or Not Declared
+35,Ria Chatterjee,13,Boy,11,2022-11-10,In Care,Not Assessed or Not Declared

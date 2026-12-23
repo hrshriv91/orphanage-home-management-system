@@ -1,0 +1,6 @@
+applicant_id,applicant_name,applicant_age,applicant_type,marital_status,spouse_consent,phone,address,occupation,family_children,submitted_date,documents_status,home_study_status,eligibility_status,application_status
+1,Nisha Menon,38,Couple,Married,Yes,DEMO-ADOPTER-01,Demo district,Teacher,0,2023-01-15,Checked,Complete,Verified Eligible,Finalized
+2,Arjun Bose,42,Single,Single,Not applicable,DEMO-ADOPTER-02,Demo district,Doctor,1,2024-02-11,Checked,Complete,Verified Eligible,Finalized
+3,Rukmini Sethi,40,Couple,Married,Yes,DEMO-ADOPTER-03,Demo district,Business,0,2025-03-12,Checked,Complete,Verified Eligible,Finalized
+4,Milan Shah,36,Couple,Married,Yes,DEMO-ADOPTER-04,Demo district,Engineer,0,2025-06-05,Pending,Pending,Pending,In Review
+5,Farzana Khan,45,Single,Widowed,Not applicable,DEMO-ADOPTER-05,Demo district,Nurse,2,2025-09-21,Pending,Pending,Pending,Submitted
